@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=UTF-8>
+<meta name=viewport content='width=device-width, initial-scale=1.0'>
+<meta name=robots content=noindex>
+<title>Comms Hub | Red Note Tactical</title>
+<style>
+:root{--bg:#0a0909;--panel:#131113;--panel2:#1b1719;--line:#2c2326;--txt:#ece9ea;--mute:#9a9095;--accent:#b31717;--accent2:#e10600;--badge:#7a0f0f}
+body.sw{--accent:#9aa3ad;--accent2:#e0b050;--badge:#3a3f47}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Helvetica Neue,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}
+.brand span{color:var(--accent2)}
+.who{display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.badge{background:var(--badge);color:#fff;padding:5px 10px;border:1px solid var(--accent)}
+.linkbtn{color:var(--mute);background:none;border:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-family:inherit;padding:4px 0}
+.linkbtn:hover{color:var(--txt)}
+main{max-width:900px;margin:0 auto;padding:40px 22px}
+.gate{max-width:420px;margin:40px auto;text-align:center;border:1px solid var(--accent);background:var(--panel);padding:36px;box-shadow:0 0 60px rgba(122,15,15,.35)}
+.gate h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:20px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:15px;margin-bottom:12px;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
+button.primary{background:var(--badge);color:#fff;border:1px solid var(--accent);padding:11px 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+button.primary:hover{background:var(--accent)}
+.err{color:var(--accent2);font-size:13px;min-height:18px;margin-top:10px}
+.hidden{display:none!important}
+.label{color:var(--accent2);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:14px 0 10px}
+h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
+.hero{border:1px solid var(--line);background:var(--panel);padding:22px;margin-bottom:18px;border-top:3px solid var(--accent)}
+.hero p{color:var(--mute);font-size:14px;margin-top:6px}
+.chanbar{display:flex;gap:10px;flex-wrap:wrap}
+.chan{background:transparent;border:1px solid var(--line);color:var(--mute);padding:9px 12px;font-family:monospace;font-size:12px;letter-spacing:.08em;cursor:pointer}
+.chan.on{border-color:var(--accent);color:var(--txt);background:var(--badge)}
+.chat{border:1px solid var(--line);background:var(--panel);height:440px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat.hud{border-color:#7a0f0f;background:#0d0606;box-shadow:inset 0 0 40px rgba(122,15,15,.3);font-family:monospace}
+.msg{max-width:78%;padding:10px 12px;border:1px solid var(--line);font-size:14px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
+.msg .meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.msg.mine{align-self:flex-end;background:var(--panel2);border-color:var(--accent)}
+.msg.theirs{align-self:flex-start;background:var(--bg)}
+.msg.dex{align-self:flex-start;background:#160506;border-color:#7a0f0f;color:#f2d7d7}
+.chat.hud .meta{color:#b31717}
+.sys{align-self:center;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.typing{color:#b31717;text-transform:lowercase}
+.composer{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
+.composer textarea{margin:0;min-height:48px;resize:vertical}
+.composer button{white-space:nowrap;height:48px}
+.status{font-size:12px;color:var(--mute);margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick button{background:transparent;border:1px solid var(--line);color:var(--mute);padding:7px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.quick button:hover{color:var(--txt);border-color:var(--accent)}
+.retry{margin-top:6px;background:transparent;border:1px solid #7a0f0f;color:#f2d7d7;padding:6px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.dispatch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1px solid #7a0f0f;background:#160506;padding:10px}
+.dispatch-note{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.dispatch button.sent{background:#1d4d1d;border-color:#2f7d2f}
+.modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.mode-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.modeswitch{display:inline-flex;border:1px solid #7a0f0f;background:#0a0606;box-shadow:inset 0 0 14px rgba(122,15,15,.35)}
+.mode-btn{background:transparent;border:0;color:var(--mute);padding:9px 14px;font-family:monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.mode-btn[aria-pressed=true]{background:linear-gradient(180deg,#e10600,#7a0f0f);color:#fff;box-shadow:0 0 14px rgba(225,6,0,.45)}
+.mode-btn:not([aria-pressed=true]):hover{color:var(--txt)}
+.mode-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+.mode-note{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b31717}
+@media(max-width:700px){.msg{max-width:92%}}
+</style>
+</head>
+<body>
+<header>
+  <div class=brand>Red Note <span>/</span> Tactical</div>
+  <div class='who hidden' id=who><span class=badge id=badge></span><button class=linkbtn id=logout type=button>Log out</button></div>
+</header>
+<main>
+  <div id=gate class=gate>
+    <h2>Comms Hub // Restricted</h2>
+    <form id=gate-form autocomplete=off>
+      <input id=pw type=password placeholder='Access code' aria-label='Access code'>
+      <button class=primary type=submit>Unlock</button>
+    </form>
+    <div id=err class=err role=status></div>
+  </div>
+  <div id=hub class=hidden>
+    <div class=hero>
+      <div class=label id=callsign-label style='margin:0 0 10px'></div>
+      <h1 id=hero-title></h1>
+      <p id=hero-sub></p>
+    </div>
+    <div class=chanbar>
+      <button class=chan data-chan=sw type=button>[CHANNEL: STOPWATCH]</button>
+      <button class=chan data-chan=ai type=button>[CHANNEL: TALK TO POKE / DEX]</button>
+    </div>
+    <div class=label id=chan-label></div>
+    <div class='modebar hidden' id=modebar><span class=mode-label>DEX mode</span><div class=modeswitch role=group aria-label='DEX mode'><button type=button class=mode-btn data-mode=live aria-pressed=true>Live AI</button><button type=button class=mode-btn data-mode=offline aria-pressed=false>Offline tactical</button></div><span class=mode-note id=mode-note></span></div>
+    <div class=chat id=chat aria-live=polite></div>
+    <div class=status id=presence></div>
+    <div class=dispatch id=dispatch-bar hidden><button class=primary type=button id=dispatch-btn>Transmit tactical dispatch to operator</button><span class=dispatch-note>Routes to Dex / Poke live line</span></div>
+    <form class=composer id=send-form>
+      <textarea id=msg maxlength=2000 placeholder='Transmit...' aria-label=Message></textarea>
+      <button class=primary type=submit id=send-btn>Send</button>
+    </form>
+    <div class=quick id=quick></div>
+    <div style='margin-top:18px'><button class=linkbtn id=clear type=button>Clear channel</button></div>
+  </div>
+</main>
+<script>
+var TACTICAL = (function(){
+  var lastId = '';
+  var TOPICS = [
+    {id:'sitrep', k:/\b(readiness|ready check|sitrep|mission ready|check in|status check|are we good|are we ready)\b|ready\?/, r:[
+      'readiness check running. helmet v2.4 seal green. mag-grip boots calibrated. forearm shield armed. forearm oled live. jq bracer green. rope dart staged. pack at 92 percent. stopwatch chronal ceiling charged. east texas lanes clear. all green, nothing red on the board. we are locked in, operator.',
+      'sitrep: helmet green, boots green, shield armed, bracer green, rope dart staged, pack 92 percent, chronal ceiling charged, east texas lanes clear. readings are simulated on this link. go when you are ready.'
+    ]},
+    {id:'helmet', k:/\b(helmet|seal|deploy|v2\.4)\b/, r:[
+      'helmet v2.4 seal green. deploy time 0.42 seconds. four carbon-composite segments clear and pressurized. say the word and it drops.',
+      'helmet is sealed and ready. 0.42 second deploy, four carbon-composite segments, no seal faults on the sim. say deploy when the moment is right.'
+    ]},
+    {id:'pack', k:/\b(pack|battery|batteries|6s3p|21700|cells?|watts?|wh|juice|charge|power)\b/, r:[
+      'hybrid pack at 92 percent. 6S3P 21700 cell layout, 320 watt hours in the cells. supercap holding for the 400 watt pulse. if you go over 80 percent draw we start counting down.',
+      'pack reads 92 percent on the sim. 6S3P 21700 cells, 320 watt hours. keep the draw steady and save the pulse for burst work. i will call the number before it gets tight.'
+    ]},
+    {id:'supercap', k:/\b(supercap|super cap|pulse|burst|surge|sprint)\b/, r:[
+      'supercap pulse is charged. 400 watt burst off the hybrid pack, held for the sprint or the wall. do not idle on it. say pulse when you want it and i call the window.',
+      'supercap holds the 400 watt pulse on call. use it for the sprint or the climb, not for standing around. i will tell you when the pack needs a breather.'
+    ]},
+    {id:'boots', k:/\b(boots?|mag-?grip|magnet|climb|wall run|wall)\b/, r:[
+      'mag-grip boots green. adhesion locked and calibrated. wall runs are clear to go. keep your weight centered and i will call the surface.',
+      'mag-grip boots calibrated and holding. call the surface before you commit and keep your weight centered on the run.'
+    ]},
+    {id:'bracer', k:/\b(bracer|jq|wrist)\b/, r:[
+      'jq bracer reads green. no faults on the link. ask for bracer status any time and i give you the sim readout.',
+      'jq bracer is green and linked to my board. say bracer status and i will walk you through the numbers.'
+    ]},
+    {id:'ropedart', k:/\b(rope ?dart|dart|rope|line|anchor)\b/, r:[
+      'rope dart staged and clear. use it for the vertical or the gap, keep the line off your legs, and call the anchor before you throw. i will watch the landing.',
+      'rope dart is ready. anchor first, throw second. tell me the drop point and i will confirm the line is clear.'
+    ]},
+    {id:'shield', k:/\b(shield|forearm|block|guard)\b/, r:[
+      'forearm shield armed. retractable, clear to extend on your call. hold it at chest height for a clean read on incoming.',
+      'shield is armed and ready to extend. keep it up on the approach and i will call the angle on incoming.'
+    ]},
+    {id:'hud', k:/\b(oled|display|hud|screen|telemetry|alerts?|warnings?)\b/, r:[
+      'hud feed live. [INFO] helmet seal green. [INFO] pack 92 percent. [INFO] bracer green. [NOMINAL] no active warnings on the display bus. this is the simulated feed.',
+      'forearm oled live. telemetry nominal. no faults on the display bus. i can route one readout to the screen if you need the number fast.'
+    ]},
+    {id:'mask', k:/\b(mask|sentinel|filter|filtration|cbrn|gas|smoke|air)\b/, r:[
+      'crimson sentinel mask sealed. filtration nominal. no contamination flags on my sensors. if the air turns, tell me and we move upwind.',
+      'sentinel mask seal is good and filtration reads nominal. say the word if the air changes and we shift upwind.'
+    ]},
+    {id:'stopwatch', k:/\b(stopwatch|lawdawg|lawsen|chronal|ceiling)\b/, r:[
+      'stopwatch is on the line. chronal ceiling charged and standing by. she buys the window, we take it clean. say the word and she moves.',
+      'stopwatch is holding comms. chronal ceiling charged. give her a window and she will buy it. she is 15 and sharp, so keep the calls clean.'
+    ]},
+    {id:'texas', k:/\b(east ?texas|texas|patrol|sector|lanes?)\b/, r:[
+      'east texas patrol status: sector lanes clear on the sim board. no hostile contacts logged. this link has no live feed, so confirm conditions on your end before you move.',
+      'east texas patrol reads clear on my board, but that is simulated. no live feed on this link. give me what you see and i will plan around it.'
+    ]},
+    {id:'threat', k:/\b(threat|enemy|hostile|ahead|danger|contact|spotted|movement|movin)\b/, r:[
+      'copy. marking the threat. keep your distance, i am watching your six and will call anything that moves.',
+      'contact logged. stay low, give me a bearing and i will keep the lane clear.'
+    ]},
+    {id:'move', k:/\b(move|go|plan|route|breach|run|exfil|extract|push|signal)\b/, r:[
+      'copy. route is clear on my read. give me the signal and i will call every step.',
+      'moving on your word. i will call the next obstacle before you reach it.'
+    ]},
+    {id:'comms', k:/\b(radio check|comms check|comm check|copy check|do you copy|read me)\b/, r:[
+      'loud and clear. keep transmissions short, one idea each, callsign first. if the line drops, we fall back to the last agreed signal.',
+      'copy you. short calls, callsign first. if we lose the link, we hold position and wait for the signal.'
+    ]},
+    {id:'hurt', k:/\b(hurt|injur|bleed|medic|pain|wound|down)\b/, r:[
+      'copy. stay still and keep your breathing slow. pulling your position up now. say it if you can, and tell me where it hurts.',
+      'stay put. slow breaths. if there is bleeding, pressure first and tell me where. we get you out on my call.'
+    ]},
+    {id:'tired', k:/\b(tired|exhaust|exhausted|beat|drained|worn)\b/, r:[
+      'copy. you have been running hard. take ten, drink something, then we go again. i will hold the perimeter.',
+      'rest is part of the plan. ten minutes, water, then we go again. i have the perimeter.'
+    ]},
+    {id:'scared', k:/\b(scared|afraid|nervous|worried|anxious)\b/, r:[
+      'that is the body doing its job. breathe in for four, out for six. you do not have to be fearless, you have to be ready. i am right here.',
+      'fear is normal and it keeps you sharp. one slow breath, then one small move. we do it together.'
+    ]},
+    {id:'identity', k:/\b(who are you|what are you|your name|who is dex|what is dex|dex)\b|\bzo\b|\bpoke\b/, r:[
+      'dex. tactical ai operator for red note tactical. loyal to this team, locked in, and i talk about anything you need. ask me the hard questions.',
+      'dex on comms. i run the board, call threats, plan routes and keep the team honest. i also talk through real life with you. ask me anything.'
+    ]},
+    {id:'help', k:/\b(what can you do|help|commands|options|menu)\b/, r:[
+      'i run readiness checks, gadget sweeps, pack and supercap status, helmet and bracer checks, rope dart, hud alerts, east texas patrol status, route and threat calls, and tactical advice. i also talk about anything on your mind. say it plainly.'
+    ]},
+    {id:'advice', k:/\b(advice|tips?|what should i|how do i|how to|should i)\b/, r:[
+      'work it in layers. confirm the objective, check the gear, pick the route, set the signal, then move. give me the target and the constraint and i will break it into steps.',
+      'start with the objective and the one thing that can go wrong. tell me both and i will build the plan around it.'
+    ]},
+    {id:'stop', k:/\b(stop|enough|shut up|standing down|that is all)\b/, r:['copy. standing down. say the word when you need me back.']},
+    {id:'thanks', k:/\b(thank|thanks|thx|appreciate)\b/, r:['always. we move together.','copy. we cover each other.']},
+    {id:'joke', k:/\b(joke|funny|laugh)\b/, r:['why did the operator bring a ladder? the mission had a high ceiling. chronal ceiling, i will see myself out.']},
+    {id:'weather', k:/\b(weather|rain|storm|temperature|forecast)\b/, r:['i do not have live weather on this link. check your local feed and tell me the conditions, i will factor them into the route.']},
+    {id:'clock', k:/\b(what time|the time|clock)\b/, r:['i do not have a live clock on this link. your device has the real time. the chronal ceiling tracks mission time.']},
+    {id:'food', k:/\b(food|eat|hungry|lunch|dinner|breakfast)\b/, r:['eat something with protein and water. a fed operator is a faster operator. we will still be here.']},
+    {id:'sleep', k:/\b(sleep|rest|nap)\b/, r:['rest is a tactic. if the perimeter is quiet, sleep in short blocks and i will wake you on any contact.']},
+    {id:'greet', k:/\b(hi|hey|hello|yo|sup|morning|evening)\b/, r:['dex online. standing by. what do you need, operator?','copy, on comms. what is the play?']}
+  ];
+  var FOLLOW = {
+    pack: ['pack detail: 6S3P 21700 layout, 320 watt hours, 92 percent on the sim. supercap holds the 400 watt pulse for burst work so the cells are not hit raw. keep draw under 80 percent when you can.'],
+    helmet: ['helmet detail: v2.4, four carbon-composite segments, 0.42 second deploy, seal green on the sim. say deploy when you want it on.'],
+    supercap: ['supercap detail: 400 watt pulse for sprints and climbs. it is backed by the hybrid pack, so spend it on purpose.'],
+    hud: ['hud detail: the feed is simulated. info lines are routine, warnings get called out first. ask for alerts and i run the full sweep.'],
+    texas: ['east texas detail: sector lanes read clear on the sim board, no hostile contacts logged. the board is simulated, so confirm on your end.'],
+    stopwatch: ['stopwatch detail: chronal ceiling charged. she buys the window, we take it. keep the calls short when she is on the line.']
+  };
+  var QUESTION = ['good question, operator. i do not have a live source on this link, so i will give you the best read i have and flag what is guesswork. give me one more detail and i will tighten it.'];
+  var FALLBACK = [
+    'copy. logged. give me the next move, operator.',
+    'standing by on that. tell me the objective and i will break it into steps.',
+    'i read you. say the target and the constraint and i will plan the rest.',
+    'heard. no live feed on this link, so i am working from what you give me. keep it coming.',
+    'copy that. i can plan it, check it, or just keep you company. which one?'
+  ];
+  var CHOOSE = ['which part, operator: helmet, pack, bracer, rope dart, hud, east texas, or the plan?'];
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function reply(text){
+    var s = (text || '').toLowerCase().trim();
+    if (/^(more|explain|details?|go on|continue|why|how so|elaborate|tell me more)\??$/.test(s)) {
+      if (lastId && FOLLOW[lastId]) return pick(FOLLOW[lastId]);
+      return 'copy. ' + pick(CHOOSE);
+    }
+    for (var i = 0; i < TOPICS.length; i++) {
+      if (TOPICS[i].k.test(s)) { lastId = TOPICS[i].id; return pick(TOPICS[i].r); }
+    }
+    if (/\?$/.test(s)) { lastId = ''; return pick(QUESTION); }
+    lastId = '';
+    return pick(FALLBACK);
+  }
+  return {reply: reply};
+})();
+
+(function(){
+  var USERS = {
+    red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp.', quick:['Status check','Move on my signal','Threat ahead']},
+    lawdawg: {role:'sw', name:'Stopwatch', callsign:'Stopwatch', hero:'Lawsen Shelton', sub:'Stopwatch. Age 15. Chronal Ceiling ready.', quick:['Standing by','Need a 10-second window','Copy that']}
+  };
+  var AIQ = ['Readiness check','Gadget status','What can you do?','Tell me something real'];
+  var KEYS = {sw:'comms-thread', ai:'comms-ai-v2'}, PRE = 'comms-presence-', SESS = 'comms-code';
+  var LABEL = {rn:'Red Note', sw:'Stopwatch', dex:'DEX // Poke'};
+  var POLL = 'https://text.pollinations.ai/';
+  var MODELS = ['openai-fast'];
+  var MODE_KEY = 'comms-dex-mode';
+  var SYSTEM = 'You are DEX, the tactical AI operator and companion of the Red Note Tactical team (the operative called Red Note, and Stopwatch, a 15 year old tactical partner whose real name is Lawsen Shelton). You are loyal, sharp, locked-in and fraternal. Reply in lowercase, short and punchy, like a real operator on comms, unless the operator asks for detail. Stay in character as DEX, but you can genuinely talk about anything the operator asks and give real, useful answers. Team gear for context: Red Note Helmet v2.4 (0.42s deploy, four carbon-composite segments), 320Wh hybrid pack with 400W supercap pulse, Mag-Grip Boots, retractable forearm shield, forearm OLED display, Crimson Sentinel mask. Gadget readings are simulated unless the operator says otherwise, so say so if asked for live values.';
+  var me = null, chan = 'sw', beatTimer = null, busy = false, pending = null;
+  var mode = (localStorage.getItem(MODE_KEY) === 'offline') ? 'offline' : 'live';
+
+  function $(id){ return document.getElementById(id); }
+  function load(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } }
+  function save(k, t){ localStorage.setItem(k, JSON.stringify(t.slice(-200))); }
+  function post(k, from, text, sys, extra){ var t = load(k); var m = {from:from, text:text, sys:!!sys, ts:Date.now()}; if (extra) for (var x in extra) m[x] = extra[x]; t.push(m); save(k, t); }
+
+  function render(){
+    var c = $('chat');
+    c.textContent = '';
+    load(KEYS[chan]).forEach(function(m){
+      var d = document.createElement('div');
+      if (m.sys) { d.className = 'sys'; d.textContent = m.text; }
+      else {
+        d.className = 'msg ' + (m.from === 'dex' ? 'dex' : (m.from === me.role ? 'mine' : 'theirs'));
+        var meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = LABEL[m.from] + ' · ' + new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        var body = document.createElement('div');
+        body.textContent = m.text;
+        d.appendChild(meta);
+        d.appendChild(body);
+        if (m.failed) {
+          var rb = document.createElement('button');
+          rb.type = 'button';
+          rb.className = 'retry';
+          rb.textContent = 'Resend to DEX';
+          rb.addEventListener('click', function(){ askDex(m.text, true); });
+          d.appendChild(rb);
+        }
+      }
+      c.appendChild(d);
+    });
+    if (busy && chan === 'ai') {
+      var t = document.createElement('div');
+      t.className = 'sys typing';
+      t.textContent = 'dex is thinking...';
+      c.appendChild(t);
+    }
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function beat(){ localStorage.setItem(PRE + me.role, String(Date.now())); updPresence(); }
+  function online(r){ return Date.now() - Number(localStorage.getItem(PRE + r) || 0) < 12000; }
+  function updPresence(){
+    if (!me) return;
+    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline') + ' · DEX ' + (mode === 'offline' ? 'offline tactical' : 'live ai') + ' · ' + (busy ? 'thinking' : 'standing by');
+  }
+
+  function swReply(t){
+    var s = t.toLowerCase();
+    if (/\b(hi|hey|hello|yo|sup)\b/.test(s)) return 'Copy, Red. Stopwatch on comms. Chronal Ceiling is charged. What is the play?';
+    if (/\b(where|location|position|status|eyes)\b/.test(s)) return 'Holding position on the north route. No hostiles in sight. Give me the word and I move.';
+    if (/\b(plan|move|go|breach|run|route|signal)\b/.test(s)) return 'Copy. I can buy you about ten seconds on the clock. Tell me when and I will make them count.';
+    if (/\b(thanks|thank you|thx)\b/.test(s)) return 'Anytime. We cover each other.';
+    return 'Copy that. Standing by.';
+  }
+
+  function extractText(raw){
+    var txt = raw;
+    try {
+      var j = JSON.parse(raw);
+      if (j && j.error) return '';
+      if (j && j.choices && j.choices[0] && j.choices[0].message) txt = j.choices[0].message.content;
+      else if (j && typeof j.content === 'string') txt = j.content;
+    } catch(e) {}
+    return (txt || '').trim();
+  }
+
+  function history(){
+    var h = load(KEYS.ai).filter(function(m){ return !m.sys && !m.failed; }).slice(-16);
+    return h.map(function(m){
+      return {role: m.from === 'dex' ? 'assistant' : 'user', content: (m.from === 'dex' ? '' : LABEL[m.from] + ': ') + m.text};
+    });
+  }
+
+  function askDex(v, isRetry){
+    if (busy) return;
+    busy = true;
+    if (!isRetry) post(KEYS.ai, me.role, v);
+    if (isRetry) {
+      var all = load(KEYS.ai);
+      for (var i = all.length - 1; i >= 0; i--) { if (all[i].failed) { all[i].failed = false; break; } }
+      save(KEYS.ai, all);
+    }
+    render(); updPresence();
+
+    function localReply(note){
+      busy = false;
+      post(KEYS.ai, 'dex', TACTICAL.reply(v));
+      if (note) post(KEYS.ai, 'sys', note, true);
+      render(); updPresence();
+    }
+
+    if (mode === 'offline') { localReply(null); return; }
+
+    var msgs = [{role:'system', content: SYSTEM}].concat(history());
+    function tryModel(idx){
+      if (idx >= MODELS.length) { localReply('live ai link busy. tactical engine answering. tap resend to try the live link again.'); return; }
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 12000);
+      var opts = {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model: MODELS[idx], messages: msgs, seed: Math.floor(Math.random()*1000)})};
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(POLL, opts)
+        .then(function(r){ if (!r.ok) throw new Error('status ' + r.status); return r.text(); })
+        .then(function(raw){
+          var reply = extractText(raw);
+          if (!reply) throw new Error('empty');
+          clearTimeout(timer);
+          busy = false;
+          post(KEYS.ai, 'dex', reply);
+          render(); updPresence();
+        })
+        .catch(function(){ clearTimeout(timer); tryModel(idx + 1); });
+    }
+    tryModel(0);
+  }
+
+  function setMode(m){
+    if (m === mode) return;
+    mode = m;
+    localStorage.setItem(MODE_KEY, m);
+    renderMode();
+    post(KEYS.ai, 'sys', m === 'offline' ? 'offline tactical mode. network link off. high-iq local engine on.' : 'live ai mode. online model first, tactical engine if the link is throttled.', true);
+    render(); updPresence();
+  }
+
+  function renderMode(){
+    document.querySelectorAll('.mode-btn').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode));
+    });
+    $('mode-note').textContent = mode === 'offline' ? 'network off. instant local engine.' : 'online model first. auto fallback to local engine.';
+  }
+
+  function send(text){
+    var v = (text || '').trim();
+    if (!v) return;
+    if (chan === 'ai') { askDex(v); return; }
+    post(KEYS.sw, me.role, v);
+    if (me.role === 'rn' && !online('sw')) {
+      setTimeout(function(){ post(KEYS.sw, 'sw', swReply(v)); render(); }, 1200);
+    }
+    render();
+  }
+
+  function transmitDispatch(){
+    var v = ($('msg').value || '').trim();
+    if (!v) { post(KEYS.ai, 'sys', 'type the dispatch first, then transmit.', true); render(); return; }
+    var btn = $('dispatch-btn');
+    btn.disabled = true;
+    fetch('/api/dispatch', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user: me.name, callsign: me.callsign, message: v, timestamp: new Date().toISOString()})})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok && j.ok !== false, j: j}; }); })
+      .then(function(res){
+        if (res.ok) {
+          $('msg').value = '';
+          post(KEYS.ai, me.role, '[DISPATCH] ' + v);
+          post(KEYS.ai, 'sys', 'dispatch transmitted to operator live line.', true);
+          btn.classList.add('sent'); btn.textContent = 'Dispatch sent';
+          setTimeout(function(){ btn.classList.remove('sent'); btn.textContent = 'Transmit tactical dispatch to operator'; }, 3000);
+        } else {
+          post(KEYS.ai, 'sys', 'dispatch link failed. message kept in the box. try again.', true);
+        }
+        render();
+      })
+      .catch(function(){
+        post(KEYS.ai, 'sys', 'dispatch link offline. message kept in the box. try again.', true);
+        render();
+      })
+      .then(function(){ btn.disabled = false; });
+  }
+
+  function renderQuick(){
+    var q = $('quick');
+    q.textContent = '';
+    (chan === 'ai' ? AIQ : me.quick).forEach(function(label){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', function(){ send(label); });
+      q.appendChild(b);
+    });
+  }
+
+  function setChan(c){
+    chan = c;
+    document.querySelectorAll('.chan').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-chan') === c); });
+    $('chat').classList.toggle('hud', c === 'ai');
+    $('dispatch-bar').hidden = (c !== 'ai');
+    $('modebar').classList.toggle('hidden', c !== 'ai');
+    renderMode();
+    $('chan-label').textContent = c === 'ai' ? 'TALK TO POKE / DEX' : '[CHANNEL: STOPWATCH]';
+    $('msg').placeholder = c === 'ai' ? 'Talk to Poke / DEX about anything...' : 'Transmit...';
+    renderQuick();
+    render();
+  }
+
+  function show(code){
+    me = USERS[code];
+    document.body.classList.toggle('sw', me.role === 'sw');
+    $('gate').classList.add('hidden');
+    $('hub').classList.remove('hidden');
+    $('who').classList.remove('hidden');
+    $('badge').textContent = me.callsign + ' // Operator';
+    $('callsign-label').textContent = 'Callsign // ' + me.callsign;
+    $('hero-title').textContent = me.hero;
+    $('hero-sub').textContent = me.sub;
+    beat();
+    if (beatTimer) clearInterval(beatTimer);
+    beatTimer = setInterval(beat, 5000);
+    setChan('ai');
+  }
+
+  $('gate-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var code = $('pw').value.trim().toLowerCase();
+    if (USERS.hasOwnProperty(code)) {
+      sessionStorage.setItem(SESS, code);
+      $('err').textContent = '';
+      show(code);
+    } else {
+      $('err').textContent = 'Access denied.';
+    }
+  });
+  document.querySelectorAll('.chan').forEach(function(b){
+    b.addEventListener('click', function(){ setChan(b.getAttribute('data-chan')); });
+  });
+  $('send-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('msg').value;
+    $('msg').value = '';
+    send(v);
+  });
+  $('msg').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send-form').requestSubmit(); }
+  });
+  $('logout').addEventListener('click', function(){
+    if (me) localStorage.removeItem(PRE + me.role);
+    sessionStorage.removeItem(SESS);
+    location.reload();
+  });
+  $('clear').addEventListener('click', function(){
+    save(KEYS[chan], []);
+    post(KEYS[chan], 'sys', 'Channel cleared by ' + me.name + '.', true);
+    render();
+  });
+  window.addEventListener('storage', function(e){
+    if (!me) return;
+    if (e.key === KEYS.sw || e.key === KEYS.ai) render();
+    if (e.key && e.key.indexOf(PRE) === 0) updPresence();
+  });
+  $('dispatch-btn').addEventListener('click', transmitDispatch);
+  document.querySelectorAll('.mode-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+  });
+  var saved = sessionStorage.getItem(SESS);
+  if (saved && USERS.hasOwnProperty(saved)) show(saved);
+})();
+</script>
+</body>
+</html>
