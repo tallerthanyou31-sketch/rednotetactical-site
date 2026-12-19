@@ -1,1 +1,210 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>Comms Hub | Red Note Tactical</title><style>:root{--crimson:#7a0f0f;--crimson-hi:#b31717;--red:#e10600;--bg:#0a0909;--panel:#131113;--line:#2c2326;--txt:#ece9ea;--mute:#9a9095}*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--txt);font-family:"Helvetica Neue",Arial,sans-serif;min-height:100vh}header{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}.brand span{color:var(--red)}header a{color:var(--mute);text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase}main{max-width:900px;margin:0 auto;padding:60px 24px}.label{color:var(--red);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px}h1{font-size:40px;text-transform:uppercase;font-weight:800;margin-bottom:12px}.sub{color:var(--mute);margin-bottom:32px}.gate{max-width:420px;margin:40px auto;text-align:center;border:1px solid var(--crimson);background:var(--panel);padding:36px}.gate h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:20px}input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:15px;margin-bottom:12px;font-family:inherit}button{background:var(--crimson);color:var(--txt);border:1px solid var(--crimson-hi);padding:11px 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:inherit}button.off{background:transparent;color:var(--mute);border-color:var(--line)}.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}.tabs{display:flex;gap:10px;margin-bottom:18px}.panel{background:var(--panel);border:1px solid var(--line);padding:24px;border-top:3px solid var(--crimson)}.panel h3{font-size:18px;text-transform:uppercase;margin-bottom:10px}.panel p{color:var(--mute);font-size:14px}.hidden{display:none}</style></head><body><header><div class="brand">Red Note <span>/</span> Tactical</div><a href="https://rednotetactical.vercel.app/">Back to site</a></header><main><div id="gate" class="gate"><h2>Comms Hub // Restricted</h2><form id="gate-form" autocomplete="off"><input id="pw" type="password" placeholder="Access code" aria-label="Access code"><button type="submit">Unlock</button></form><div id="err" class="err" role="status"></div></div><div id="hub" class="hidden"><div class="label">Secure Channel</div><h1>Comms Hub</h1><p class="sub">Select a channel. Interface only; no live messaging backend is connected yet.</p><div class="tabs"><button type="button" data-tab="rednote">Red Note</button><button type="button" data-tab="stopwatch" class="off">Stopwatch</button></div><div id="tab-rednote" class="panel"><h3>Red Note</h3><p>Red Note secure comms channel. Interface placeholder.</p></div><div id="tab-stopwatch" class="panel hidden"><h3>Stopwatch</h3><p>Stopwatch secure comms channel. Interface placeholder.</p></div></div></main><script>(function(){var gate=document.getElementById('gate'),hub=document.getElementById('hub');function unlock(){gate.classList.add('hidden');hub.classList.remove('hidden');}if(sessionStorage.getItem('commsOk')==='1')unlock();document.getElementById('gate-form').addEventListener('submit',function(e){e.preventDefault();if(document.getElementById('pw').value==='red31'){sessionStorage.setItem('commsOk','1');document.getElementById('err').textContent='';unlock();}else{document.getElementById('err').textContent='Access denied.';}});document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-tab');document.getElementById('tab-rednote').classList.toggle('hidden',t!=='rednote');document.getElementById('tab-stopwatch').classList.toggle('hidden',t!=='stopwatch');document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('off',x!==b);});});});})();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Comms Hub | Red Note Tactical</title>
+<style>
+:root{--bg:#0a0909;--panel:#131113;--panel2:#1b1719;--line:#2c2326;--txt:#ece9ea;--mute:#9a9095;--accent:#b31717;--accent2:#e10600;--badge:#7a0f0f}
+body.sw{--accent:#9aa3ad;--accent2:#e0b050;--badge:#3a3f47}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}
+.brand span{color:var(--accent2)}
+.who{display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.badge{background:var(--badge);color:#fff;padding:5px 10px;border:1px solid var(--accent)}
+.linkbtn{color:var(--mute);text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 0}
+.linkbtn:hover{color:var(--txt)}
+main{max-width:900px;margin:0 auto;padding:40px 22px}
+.gate{max-width:420px;margin:40px auto;text-align:center;border:1px solid var(--accent);background:var(--panel);padding:36px;box-shadow:0 0 60px rgba(122,15,15,.35)}
+.gate h2{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:20px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:15px;margin-bottom:12px;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
+button.primary{background:var(--badge);color:#fff;border:1px solid var(--accent);padding:11px 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+button.primary:hover{background:var(--accent)}
+.err{color:var(--accent2);font-size:13px;min-height:18px;margin-top:10px}
+.hidden{display:none!important}
+.label{color:var(--accent2);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
+.hero{border:1px solid var(--line);background:var(--panel);padding:22px;margin-bottom:22px;border-top:3px solid var(--accent)}
+.hero p{color:var(--mute);font-size:14px;margin-top:6px}
+.chat{border:1px solid var(--line);background:var(--panel);height:420px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:72%;padding:10px 12px;border:1px solid var(--line);font-size:14px;word-wrap:break-word}
+.msg .meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.msg.mine{align-self:flex-end;background:var(--panel2);border-color:var(--accent)}
+.msg.theirs{align-self:flex-start;background:var(--bg)}
+.sys{align-self:center;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.composer{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
+.composer textarea{margin:0;min-height:48px;resize:vertical}
+.composer button{white-space:nowrap;height:48px}
+.status{font-size:12px;color:var(--mute);margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick button{background:transparent;border:1px solid var(--line);color:var(--mute);padding:7px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.quick button:hover{color:var(--txt);border-color:var(--accent)}
+@media(max-width:700px){.msg{max-width:90%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Red Note <span>/</span> Tactical</div>
+  <div class="who hidden" id="who"><span class="badge" id="badge"></span><button class="linkbtn" id="logout" type="button">Log out</button></div>
+</header>
+<main>
+  <div id="gate" class="gate">
+    <h2>Comms Hub // Restricted</h2>
+    <form id="gate-form" autocomplete="off">
+      <input id="pw" type="password" placeholder="Access code" aria-label="Access code">
+      <button class="primary" type="submit">Unlock</button>
+    </form>
+    <div id="err" class="err" role="status"></div>
+  </div>
+  <div id="hub" class="hidden">
+    <div class="hero">
+      <div class="label" id="callsign-label"></div>
+      <h1 id="hero-title"></h1>
+      <p id="hero-sub"></p>
+    </div>
+    <div class="label">Tactical Channel</div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="status" id="presence"></div>
+    <form class="composer" id="send-form">
+      <textarea id="msg" maxlength="500" placeholder="Transmit..." aria-label="Message"></textarea>
+      <button class="primary" type="submit">Send</button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <div style="margin-top:18px"><button class="linkbtn" id="clear" type="button">Clear channel</button></div>
+  </div>
+</main>
+<script>
+(function(){
+  var USERS = {
+    red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp. Transmitting as Red Note.', quick:['Status check','Move on my signal','Threat ahead']},
+    lawdawg: {role:'sw', name:'Stopwatch', callsign:'Stopwatch', hero:'Lawsen Shelton', sub:'Stopwatch. Age 15. Chronal Ceiling ready. Transmitting as Stopwatch.', quick:['Standing by','Need a 10-second window','Copy that']}
+  };
+  var CH = 'comms-thread', PRE = 'comms-presence-', SESS = 'comms-code';
+  var me = null, beatTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function getThread(){ try { return JSON.parse(localStorage.getItem(CH) || '[]'); } catch(e) { return []; } }
+  function setThread(t){ localStorage.setItem(CH, JSON.stringify(t.slice(-200))); }
+  function post(from, text, sys){
+    var t = getThread();
+    t.push({from: from, text: text, sys: !!sys, ts: Date.now()});
+    setThread(t);
+    render();
+  }
+  function render(){
+    var c = $('chat');
+    c.textContent = '';
+    getThread().forEach(function(m){
+      var d = document.createElement('div');
+      if (m.sys) {
+        d.className = 'sys';
+        d.textContent = m.text;
+      } else {
+        d.className = 'msg ' + (m.from === me.role ? 'mine' : 'theirs');
+        var meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = (m.from === 'rn' ? 'Red Note' : 'Stopwatch') + ' · ' + new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        var body = document.createElement('div');
+        body.textContent = m.text;
+        d.appendChild(meta);
+        d.appendChild(body);
+      }
+      c.appendChild(d);
+    });
+    c.scrollTop = c.scrollHeight;
+  }
+  function beat(){ localStorage.setItem(PRE + me.role, String(Date.now())); updPresence(); }
+  function online(role){ return Date.now() - Number(localStorage.getItem(PRE + role) || 0) < 12000; }
+  function updPresence(){
+    if (!me) return;
+    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline');
+  }
+  function reply(text){
+    var s = text.toLowerCase();
+    if (/\b(hi|hey|hello|yo|sup)\b/.test(s)) return 'Copy, Red. Stopwatch on comms. Chronal Ceiling is charged. What is the play?';
+    if (/\b(where|location|position|status|eyes)\b/.test(s)) return 'Holding position on the north route. No hostiles in sight. Give me the word and I move.';
+    if (/\b(plan|move|go|breach|run|route|signal)\b/.test(s)) return 'Copy. I can buy you about ten seconds on the clock. Tell me when and I will make them count.';
+    if (/\b(greed|null|accelerant|threat|danger|enemy|ahead)\b/.test(s)) return 'Logged. Keep your distance from that one. I will watch your six and call anything I see.';
+    if (/\b(thanks|thank you|thx)\b/.test(s)) return 'Anytime. We cover each other.';
+    if (/\b(hurt|injur|bleed|medic)\b/.test(s)) return 'Say your position and I will get eyes on you. Stay low and keep talking to me.';
+    return 'Copy that. Standing by. Momentum is on our side.';
+  }
+  function send(text){
+    var v = (text || '').trim();
+    if (!v) return;
+    post(me.role, v);
+    if (me.role === 'rn' && !online('sw')) {
+      setTimeout(function(){ post('sw', reply(v)); }, 1200);
+    }
+  }
+  function show(code){
+    me = USERS[code];
+    document.body.classList.toggle('sw', me.role === 'sw');
+    $('gate').classList.add('hidden');
+    $('hub').classList.remove('hidden');
+    $('who').classList.remove('hidden');
+    $('badge').textContent = me.callsign + ' // Operator';
+    $('callsign-label').textContent = 'Callsign // ' + me.callsign;
+    $('hero-title').textContent = me.hero;
+    $('hero-sub').textContent = me.sub;
+    var q = $('quick');
+    q.textContent = '';
+    me.quick.forEach(function(label){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', function(){ send(label); });
+      q.appendChild(b);
+    });
+    beat();
+    if (beatTimer) clearInterval(beatTimer);
+    beatTimer = setInterval(beat, 5000);
+    render();
+    updPresence();
+    post(me.role, me.name + ' joined the channel.', true);
+  }
+
+  $('gate-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var code = $('pw').value.trim().toLowerCase();
+    if (USERS.hasOwnProperty(code)) {
+      sessionStorage.setItem(SESS, code);
+      $('err').textContent = '';
+      show(code);
+    } else {
+      $('err').textContent = 'Access denied.';
+    }
+  });
+  $('send-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('msg').value;
+    $('msg').value = '';
+    send(v);
+  });
+  $('msg').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send-form').requestSubmit(); }
+  });
+  $('logout').addEventListener('click', function(){
+    if (me) localStorage.removeItem(PRE + me.role);
+    sessionStorage.removeItem(SESS);
+    location.reload();
+  });
+  $('clear').addEventListener('click', function(){
+    setThread([]);
+    post(me.role, 'Channel cleared by ' + me.name + '.', true);
+  });
+  window.addEventListener('storage', function(e){
+    if (!me) return;
+    if (e.key === CH) render();
+    if (e.key && e.key.indexOf(PRE) === 0) updPresence();
+  });
+  var saved = sessionStorage.getItem(SESS);
+  if (saved && USERS.hasOwnProperty(saved)) show(saved);
+})();
+</script>
+</body>
+</html>
