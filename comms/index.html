@@ -90,6 +90,52 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
   </div>
 </main>
 <script>
+var TACTICAL = (function(){
+  var TOPICS = [
+    {k:/readiness|ready check|sitrep|mission ready|check in|status check|are we good|ready\?/, r:['readiness check running. pack at 92 percent. helmet seal green. mag-grip boots calibrated. forearm shield armed. stopwatch chronal ceiling charged. all green. we are locked in, operator.','sitrep: helmet green, boots green, shield armed, pack 92 percent, chronal ceiling charged. nothing red on the board. go when you are ready.']},
+    {k:/gadget|loadout|equipment|kit|inventory/, r:['gadget sweep: helmet v2.4 green, mag-grip boots green, forearm shield armed, forearm oled live, crimson sentinel mask sealed. no faults. these are the simulated readings we run on, so treat them as the board, not the bolts.']},
+    {k:/helmet|seal|deploy/, r:['helmet v2.4 seal green. deploy time 0.42 seconds. four carbon-composite segments clear and pressurized. say the word and it drops.']},
+    {k:/pack|battery|power|charge|watt|juice/, r:['pack at 92 percent. 320 watt hours in the cells, supercap holding for the 400 watt pulse. burst is ready on call. if you go over 80 percent draw we start counting down.']},
+    {k:/boot|mag|grip|climb|wall|ceiling/, r:['mag-grip boots green. adhesion locked and calibrated. wall runs are clear to go. keep your weight centered and i will call the surface.']},
+    {k:/shield|forearm|block|guard/, r:['forearm shield armed. retractable, clear to extend on your call. hold it at chest height for a clean read on incoming.']},
+    {k:/oled|display|hud|screen|telemetry/, r:['forearm oled live. telemetry feed nominal. no faults on the display bus. i can route a single readout to the screen if you need the number fast.']},
+    {k:/mask|sentinel|filter|cbrn|gas|smoke|air/, r:['crimson sentinel mask sealed. filtration nominal. no contamination flags on my sensors. if the air turns, tell me and we move upwind.']},
+    {k:/stopwatch|lawdawg|lawsen|chronal|ceiling|clock|time/, r:['stopwatch is on the line. chronal ceiling charged and standing by. she buys the window, we take it clean. say the word and she moves.']},
+    {k:/threat|enemy|hostile|ahead|danger|contact|spotted|movement/, r:['copy. marking the threat. keep your distance, i am watching your six and will call anything that moves.','contact logged. stay low, give me a bearing and i will keep the lane clear.']},
+    {k:/move|go|plan|route|breach|run|exfil|extract|push/, r:['copy. route is clear on my read. give me the signal and i will call every step.','moving on your word. i will call the next obstacle before you reach it.']},
+    {k:/hurt|injur|bleed|medic|pain|wound|down/, r:['copy. stay still and keep your breathing slow. pulling your position up now. say it if you can, and tell me where it hurts.']},
+    {k:/tired|exhaust|beat|drained|worn/, r:['copy. you have been running hard. take ten, drink something, then we go again. i will hold the perimeter.']},
+    {k:/scared|afraid|nervous|worried|anxious/, r:['that is the body doing its job. breathe in for four, out for six. you do not have to be fearless, you have to be ready. i am right here.']},
+    {k:/who are you|what are you|your name|dex|zo|poke/, r:['dex. tactical ai operator for red note tactical. loyal to this team, locked in, and i talk about anything you need. ask me the hard questions.']},
+    {k:/what can you do|help|commands|options/, r:['i can run readiness checks, gadget sweeps, helmet and pack status, plan a route, call threats, and talk through anything on your mind. just say it plainly.']},
+    {k:/thank|thx|appreciate/, r:['always. we move together.','copy. we cover each other.']},
+    {k:/hi|hey|hello|yo|sup|morning|evening/, r:['dex online. standing by. what do you need, operator?','copy, on comms. what is the play?']},
+    {k:/joke|funny|laugh/, r:['why did the operator bring a ladder? the mission had a high ceiling. chronal ceiling, i will see myself out.']},
+    {k:/weather|rain|sun|storm|temperature/, r:['i do not have live weather on this link. check your local feed and tell me the conditions, i will factor them into the route.']},
+    {k:/time|what time|clock/, r:['i do not have a live clock on this link. the chronal ceiling tracks mission time, and your device has the real clock.']},
+    {k:/food|eat|hungry|lunch|dinner|breakfast/, r:['eat something with protein and water. a fed operator is a faster operator. we will still be here.']},
+    {k:/sleep|rest|nap/, r:['rest is a tactic. if the perimeter is quiet, sleep in short blocks and i will wake you on any contact.']}
+  ];
+  var FALLBACK = [
+    'copy. logged. give me the next move, operator.',
+    'standing by on that. tell me the objective and i will break it into steps.',
+    'i read you. say the target and the constraint and i will plan the rest.',
+    'heard. no live feed on this link, so i am working from what you give me. keep it coming.',
+    'copy that. i can plan it, check it, or just keep you company. which one?'
+  ];
+  var last = -1;
+  function pick(arr){ var i = Math.floor(Math.random()*arr.length); if (arr.length > 1 && i === last) i = (i+1)%arr.length; last = i; return arr[i]; }
+  function reply(text){
+    var s = (text || '').toLowerCase();
+    for (var i = 0; i < TOPICS.length; i++) {
+      if (TOPICS[i].k.test(s)) { return pick(TOPICS[i].r); }
+    }
+    if (/\?$/.test(s.trim())) return 'good question, operator. i do not have a live source on this link, so i will say what i know and flag what i do not. ask it again with one more detail and i will give you a straight answer.';
+    return pick(FALLBACK);
+  }
+  return {reply: reply};
+})();
+
 (function(){
   var USERS = {
     red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp.', quick:['Status check','Move on my signal','Threat ahead']},
@@ -187,6 +233,12 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     render(); updPresence();
     var msgs = [{role:'system', content: SYSTEM}].concat(history());
     var tries = 0;
+    function localFallback(){
+      busy = false;
+      post(KEYS.ai, 'dex', TACTICAL.reply(v));
+      post(KEYS.ai, 'sys', 'live ai link busy. tactical engine answering. tap resend to try the live link again.', true);
+      render(); updPresence();
+    }
     function attempt(){
       tries++;
       fetch(POLL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({messages: msgs, seed: Math.floor(Math.random()*1000)})})
@@ -199,13 +251,8 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
           render(); updPresence();
         })
         .catch(function(){
-          if (tries < 3) { setTimeout(attempt, 4000 * tries); return; }
-          busy = false;
-          var all = load(KEYS.ai);
-          for (var i = all.length - 1; i >= 0; i--) { if (all[i].from === me.role) { all[i].failed = true; break; } }
-          save(KEYS.ai, all);
-          post(KEYS.ai, 'sys', 'dex link is busy right now. your message is saved. tap resend when ready.', true);
-          render(); updPresence();
+          if (tries < 2) { setTimeout(attempt, 2500); return; }
+          localFallback();
         });
     }
     attempt();
