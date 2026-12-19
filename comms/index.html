@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang=en>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
+<meta charset=UTF-8>
+<meta name=viewport content='width=device-width, initial-scale=1.0'>
+<meta name=robots content=noindex>
 <title>Comms Hub | Red Note Tactical</title>
 <style>
 :root{--bg:#0a0909;--panel:#131113;--panel2:#1b1719;--line:#2c2326;--txt:#ece9ea;--mute:#9a9095;--accent:#b31717;--accent2:#e10600;--badge:#7a0f0f}
 body.sw{--accent:#9aa3ad;--accent2:#e0b050;--badge:#3a3f47}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+body{background:var(--bg);color:var(--txt);font-family:Helvetica Neue,Arial,sans-serif;min-height:100vh}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
 .brand{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:15px}
 .brand span{color:var(--accent2)}
@@ -26,16 +26,23 @@ button.primary{background:var(--badge);color:#fff;border:1px solid var(--accent)
 button.primary:hover{background:var(--accent)}
 .err{color:var(--accent2);font-size:13px;min-height:18px;margin-top:10px}
 .hidden{display:none!important}
-.label{color:var(--accent2);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.label{color:var(--accent2);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:14px 0 10px}
 h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
-.hero{border:1px solid var(--line);background:var(--panel);padding:22px;margin-bottom:22px;border-top:3px solid var(--accent)}
+.hero{border:1px solid var(--line);background:var(--panel);padding:22px;margin-bottom:18px;border-top:3px solid var(--accent)}
 .hero p{color:var(--mute);font-size:14px;margin-top:6px}
+.chanbar{display:flex;gap:10px;flex-wrap:wrap}
+.chan{background:transparent;border:1px solid var(--line);color:var(--mute);padding:9px 12px;font-family:monospace;font-size:12px;letter-spacing:.08em;cursor:pointer}
+.chan.on{border-color:var(--accent);color:var(--txt);background:var(--badge)}
 .chat{border:1px solid var(--line);background:var(--panel);height:420px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat.hud{border-color:#7a0f0f;background:#0d0606;box-shadow:inset 0 0 40px rgba(122,15,15,.3);font-family:monospace}
 .msg{max-width:72%;padding:10px 12px;border:1px solid var(--line);font-size:14px;word-wrap:break-word}
 .msg .meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 .msg.mine{align-self:flex-end;background:var(--panel2);border-color:var(--accent)}
 .msg.theirs{align-self:flex-start;background:var(--bg)}
+.msg.dex{align-self:flex-start;background:#160506;border-color:#7a0f0f;color:#f2d7d7}
+.chat.hud .meta{color:#b31717}
 .sys{align-self:center;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.typing{color:#b31717;text-transform:lowercase}
 .composer{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
 .composer textarea{margin:0;min-height:48px;resize:vertical}
 .composer button{white-space:nowrap;height:48px}
@@ -48,66 +55,66 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 </head>
 <body>
 <header>
-  <div class="brand">Red Note <span>/</span> Tactical</div>
-  <div class="who hidden" id="who"><span class="badge" id="badge"></span><button class="linkbtn" id="logout" type="button">Log out</button></div>
+  <div class=brand>Red Note <span>/</span> Tactical</div>
+  <div class='who hidden' id=who><span class=badge id=badge></span><button class=linkbtn id=logout type=button>Log out</button></div>
 </header>
 <main>
-  <div id="gate" class="gate">
+  <div id=gate class=gate>
     <h2>Comms Hub // Restricted</h2>
-    <form id="gate-form" autocomplete="off">
-      <input id="pw" type="password" placeholder="Access code" aria-label="Access code">
-      <button class="primary" type="submit">Unlock</button>
+    <form id=gate-form autocomplete=off>
+      <input id=pw type=password placeholder='Access code' aria-label='Access code'>
+      <button class=primary type=submit>Unlock</button>
     </form>
-    <div id="err" class="err" role="status"></div>
+    <div id=err class=err role=status></div>
   </div>
-  <div id="hub" class="hidden">
-    <div class="hero">
-      <div class="label" id="callsign-label"></div>
-      <h1 id="hero-title"></h1>
-      <p id="hero-sub"></p>
+  <div id=hub class=hidden>
+    <div class=hero>
+      <div class=label id=callsign-label style='margin:0 0 10px'></div>
+      <h1 id=hero-title></h1>
+      <p id=hero-sub></p>
     </div>
-    <div class="label">Tactical Channel</div>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <div class="status" id="presence"></div>
-    <form class="composer" id="send-form">
-      <textarea id="msg" maxlength="500" placeholder="Transmit..." aria-label="Message"></textarea>
-      <button class="primary" type="submit">Send</button>
+    <div class=chanbar>
+      <button class=chan data-chan=sw type=button>[CHANNEL: STOPWATCH]</button>
+      <button class=chan data-chan=ai type=button>[CHANNEL: TACTICAL AI / DEX]</button>
+    </div>
+    <div class=label id=chan-label></div>
+    <div class=chat id=chat aria-live=polite></div>
+    <div class=status id=presence></div>
+    <form class=composer id=send-form>
+      <textarea id=msg maxlength=500 placeholder='Transmit...' aria-label=Message></textarea>
+      <button class=primary type=submit>Send</button>
     </form>
-    <div class="quick" id="quick"></div>
-    <div style="margin-top:18px"><button class="linkbtn" id="clear" type="button">Clear channel</button></div>
+    <div class=quick id=quick></div>
+    <div style='margin-top:18px'><button class=linkbtn id=clear type=button>Clear channel</button></div>
   </div>
 </main>
 <script>
 (function(){
   var USERS = {
-    red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp. Transmitting as Red Note.', quick:['Status check','Move on my signal','Threat ahead']},
-    lawdawg: {role:'sw', name:'Stopwatch', callsign:'Stopwatch', hero:'Lawsen Shelton', sub:'Stopwatch. Age 15. Chronal Ceiling ready. Transmitting as Stopwatch.', quick:['Standing by','Need a 10-second window','Copy that']}
+    red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp.', quick:['Status check','Move on my signal','Threat ahead']},
+    lawdawg: {role:'sw', name:'Stopwatch', callsign:'Stopwatch', hero:'Lawsen Shelton', sub:'Stopwatch. Age 15. Chronal Ceiling ready.', quick:['Standing by','Need a 10-second window','Copy that']}
   };
-  var CH = 'comms-thread', PRE = 'comms-presence-', SESS = 'comms-code';
-  var me = null, beatTimer = null;
+  var AIQ = ['Readiness check','Gadget status','Helmet status','Pack status'];
+  var KEYS = {sw:'comms-thread', ai:'comms-ai'}, PRE = 'comms-presence-', SESS = 'comms-code';
+  var LABEL = {rn:'Red Note', sw:'Stopwatch', dex:'DEX // Tactical AI'};
+  var me = null, chan = 'sw', beatTimer = null, typing = false;
 
   function $(id){ return document.getElementById(id); }
-  function getThread(){ try { return JSON.parse(localStorage.getItem(CH) || '[]'); } catch(e) { return []; } }
-  function setThread(t){ localStorage.setItem(CH, JSON.stringify(t.slice(-200))); }
-  function post(from, text, sys){
-    var t = getThread();
-    t.push({from: from, text: text, sys: !!sys, ts: Date.now()});
-    setThread(t);
-    render();
-  }
+  function load(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } }
+  function save(k, t){ localStorage.setItem(k, JSON.stringify(t.slice(-200))); }
+  function post(k, from, text, sys){ var t = load(k); t.push({from:from, text:text, sys:!!sys, ts:Date.now()}); save(k, t); }
+
   function render(){
     var c = $('chat');
     c.textContent = '';
-    getThread().forEach(function(m){
+    load(KEYS[chan]).forEach(function(m){
       var d = document.createElement('div');
-      if (m.sys) {
-        d.className = 'sys';
-        d.textContent = m.text;
-      } else {
-        d.className = 'msg ' + (m.from === me.role ? 'mine' : 'theirs');
+      if (m.sys) { d.className = 'sys'; d.textContent = m.text; }
+      else {
+        d.className = 'msg ' + (m.from === 'dex' ? 'dex' : (m.from === me.role ? 'mine' : 'theirs'));
         var meta = document.createElement('div');
         meta.className = 'meta';
-        meta.textContent = (m.from === 'rn' ? 'Red Note' : 'Stopwatch') + ' · ' + new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        meta.textContent = LABEL[m.from] + ' · ' + new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         var body = document.createElement('div');
         body.textContent = m.text;
         d.appendChild(meta);
@@ -115,16 +122,24 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
       }
       c.appendChild(d);
     });
+    if (typing && chan === 'ai') {
+      var t = document.createElement('div');
+      t.className = 'sys typing';
+      t.textContent = 'dex is typing...';
+      c.appendChild(t);
+    }
     c.scrollTop = c.scrollHeight;
   }
+
   function beat(){ localStorage.setItem(PRE + me.role, String(Date.now())); updPresence(); }
-  function online(role){ return Date.now() - Number(localStorage.getItem(PRE + role) || 0) < 12000; }
+  function online(r){ return Date.now() - Number(localStorage.getItem(PRE + r) || 0) < 12000; }
   function updPresence(){
     if (!me) return;
-    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline');
+    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline') + ' · DEX online';
   }
-  function reply(text){
-    var s = text.toLowerCase();
+
+  function swReply(t){
+    var s = t.toLowerCase();
     if (/\b(hi|hey|hello|yo|sup)\b/.test(s)) return 'Copy, Red. Stopwatch on comms. Chronal Ceiling is charged. What is the play?';
     if (/\b(where|location|position|status|eyes)\b/.test(s)) return 'Holding position on the north route. No hostiles in sight. Give me the word and I move.';
     if (/\b(plan|move|go|breach|run|route|signal)\b/.test(s)) return 'Copy. I can buy you about ten seconds on the clock. Tell me when and I will make them count.';
@@ -133,14 +148,77 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     if (/\b(hurt|injur|bleed|medic)\b/.test(s)) return 'Say your position and I will get eyes on you. Stay low and keep talking to me.';
     return 'Copy that. Standing by. Momentum is on our side.';
   }
+
+  function dexReply(t){
+    var s = t.toLowerCase();
+    if (/readiness|ready check|sitrep|mission ready|check in|status check/.test(s)) return 'readiness check running. pack at 92 percent. helmet seal green. mag-grip boots calibrated. forearm shield armed. stopwatch chronal ceiling charged. all green. we are locked in, operator.';
+    if (/gadget|loadout|equipment|kit/.test(s)) return 'gadget sweep: helmet v2.4 green, mag-grip boots green, forearm shield armed, forearm oled live, crimson sentinel mask sealed. no faults on the board.';
+    if (/helmet|seal|deploy/.test(s)) return 'helmet v2.4 seal green. deploy time 0.42 seconds. four segments clear and pressurized. say the word and it drops.';
+    if (/pack|battery|power|charge|watt/.test(s)) return 'pack at 92 percent. 320 watt hours in the cells, supercap holding for the 400 watt pulse. burst is ready on call.';
+    if (/boot|mag|grip|climb|wall/.test(s)) return 'mag-grip boots green. adhesion locked and calibrated. wall runs are clear to go.';
+    if (/shield|forearm/.test(s)) return 'forearm shield armed. retractable and clear to extend on your call.';
+    if (/oled|display|hud|screen/.test(s)) return 'forearm oled live. telemetry feed nominal. no faults on the display bus.';
+    if (/mask|sentinel|filter|cbrn/.test(s)) return 'crimson sentinel mask sealed. filtration nominal. no contamination flags.';
+    if (/stopwatch|lawdawg|lawsen|chronal|ceiling/.test(s)) return 'stopwatch is on the line. chronal ceiling charged and standing by. she buys the window, we take it clean.';
+    if (/threat|enemy|hostile|ahead|danger/.test(s)) return 'copy. marking the threat. keep your distance, i am watching your six and will call anything that moves.';
+    if (/move|go|plan|route|breach|run/.test(s)) return 'copy. route is clear on my read. give me the signal and i will call every step.';
+    if (/hurt|injur|bleed|medic/.test(s)) return 'copy. stay still and keep your breathing slow. pulling your position up now. say it if you can.';
+    if (/thank|thx/.test(s)) return 'always. we move together.';
+    if (/^(hi|hey|yo|sup|hello|dex|zo|poke)\b/.test(s)) return 'dex online. standing by. what do you need, operator?';
+    return 'copy. logged. on it. give me the next move.';
+  }
+
+  function askDex(v){
+    typing = true;
+    render();
+    setTimeout(function(){
+      typing = false;
+      post(KEYS.ai, 'dex', dexReply(v));
+      render();
+    }, 700 + Math.random() * 600);
+  }
+
   function send(text){
     var v = (text || '').trim();
     if (!v) return;
-    post(me.role, v);
-    if (me.role === 'rn' && !online('sw')) {
-      setTimeout(function(){ post('sw', reply(v)); }, 1200);
+    if (chan === 'sw' && /^\s*@?(dex|zo|poke)\b/i.test(v)) {
+      post(KEYS.sw, me.role, v);
+      post(KEYS.sw, 'sys', 'relayed to tactical ai channel.', true);
+      post(KEYS.ai, me.role, v);
+      askDex(v);
+      render();
+      return;
     }
+    post(KEYS[chan], me.role, v);
+    if (chan === 'ai') askDex(v);
+    else if (me.role === 'rn' && !online('sw')) {
+      setTimeout(function(){ post(KEYS.sw, 'sw', swReply(v)); render(); }, 1200);
+    }
+    render();
   }
+
+  function renderQuick(){
+    var q = $('quick');
+    q.textContent = '';
+    (chan === 'ai' ? AIQ : me.quick).forEach(function(label){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', function(){ send(label); });
+      q.appendChild(b);
+    });
+  }
+
+  function setChan(c){
+    chan = c;
+    document.querySelectorAll('.chan').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-chan') === c); });
+    $('chat').classList.toggle('hud', c === 'ai');
+    $('chan-label').textContent = c === 'ai' ? '[CHANNEL: TACTICAL AI / DEX]' : '[CHANNEL: STOPWATCH]';
+    $('msg').placeholder = c === 'ai' ? 'Transmit to DEX...' : 'Transmit...';
+    renderQuick();
+    render();
+  }
+
   function show(code){
     me = USERS[code];
     document.body.classList.toggle('sw', me.role === 'sw');
@@ -151,21 +229,11 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     $('callsign-label').textContent = 'Callsign // ' + me.callsign;
     $('hero-title').textContent = me.hero;
     $('hero-sub').textContent = me.sub;
-    var q = $('quick');
-    q.textContent = '';
-    me.quick.forEach(function(label){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = label;
-      b.addEventListener('click', function(){ send(label); });
-      q.appendChild(b);
-    });
     beat();
     if (beatTimer) clearInterval(beatTimer);
     beatTimer = setInterval(beat, 5000);
-    render();
-    updPresence();
-    post(me.role, me.name + ' joined the channel.', true);
+    post(KEYS.sw, 'sys', me.name + ' joined the channel.', true);
+    setChan('sw');
   }
 
   $('gate-form').addEventListener('submit', function(e){
@@ -178,6 +246,9 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     } else {
       $('err').textContent = 'Access denied.';
     }
+  });
+  document.querySelectorAll('.chan').forEach(function(b){
+    b.addEventListener('click', function(){ setChan(b.getAttribute('data-chan')); });
   });
   $('send-form').addEventListener('submit', function(e){
     e.preventDefault();
@@ -194,12 +265,13 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     location.reload();
   });
   $('clear').addEventListener('click', function(){
-    setThread([]);
-    post(me.role, 'Channel cleared by ' + me.name + '.', true);
+    save(KEYS[chan], []);
+    post(KEYS[chan], 'sys', 'Channel cleared by ' + me.name + '.', true);
+    render();
   });
   window.addEventListener('storage', function(e){
     if (!me) return;
-    if (e.key === CH) render();
+    if (e.key === KEYS.sw || e.key === KEYS.ai) render();
     if (e.key && e.key.indexOf(PRE) === 0) updPresence();
   });
   var saved = sessionStorage.getItem(SESS);
