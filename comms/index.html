@@ -51,6 +51,9 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 .quick button{background:transparent;border:1px solid var(--line);color:var(--mute);padding:7px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
 .quick button:hover{color:var(--txt);border-color:var(--accent)}
 .retry{margin-top:6px;background:transparent;border:1px solid #7a0f0f;color:#f2d7d7;padding:6px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.dispatch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;border:1px solid #7a0f0f;background:#160506;padding:10px}
+.dispatch-note{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.dispatch button.sent{background:#1d4d1d;border-color:#2f7d2f}
 @media(max-width:700px){.msg{max-width:92%}}
 </style>
 </head>
@@ -81,6 +84,7 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     <div class=label id=chan-label></div>
     <div class=chat id=chat aria-live=polite></div>
     <div class=status id=presence></div>
+    <div class=dispatch id=dispatch-bar hidden><button class=primary type=button id=dispatch-btn>Transmit tactical dispatch to operator</button><span class=dispatch-note>Routes to Dex / Poke live line</span></div>
     <form class=composer id=send-form>
       <textarea id=msg maxlength=2000 placeholder='Transmit...' aria-label=Message></textarea>
       <button class=primary type=submit id=send-btn>Send</button>
@@ -123,7 +127,7 @@ var TACTICAL = (function(){
     'heard. no live feed on this link, so i am working from what you give me. keep it coming.',
     'copy that. i can plan it, check it, or just keep you company. which one?'
   ];
-  var last = -1;
+  var last = -1, seen = {};
   function pick(arr){ var i = Math.floor(Math.random()*arr.length); if (arr.length > 1 && i === last) i = (i+1)%arr.length; last = i; return arr[i]; }
   function reply(text){
     var s = (text || '').toLowerCase();
@@ -146,7 +150,7 @@ var TACTICAL = (function(){
   var LABEL = {rn:'Red Note', sw:'Stopwatch', dex:'DEX // Poke'};
   var POLL = 'https://text.pollinations.ai/';
   var SYSTEM = 'You are DEX, the tactical AI operator and companion of the Red Note Tactical team (the operative called Red Note, and Stopwatch, a 15 year old tactical partner whose real name is Lawsen Shelton). You are loyal, sharp, locked-in and fraternal. Reply in lowercase, short and punchy, like a real operator on comms, unless the operator asks for detail. Stay in character as DEX, but you can genuinely talk about anything the operator asks and give real, useful answers. Team gear for context: Red Note Helmet v2.4 (0.42s deploy, four carbon-composite segments), 320Wh hybrid pack with 400W supercap pulse, Mag-Grip Boots, retractable forearm shield, forearm OLED display, Crimson Sentinel mask. Gadget readings are simulated unless the operator says otherwise, so say so if asked for live values.';
-  var me = null, chan = 'sw', beatTimer = null, busy = false;
+  var me = null, chan = 'sw', beatTimer = null, busy = false, pending = null;
 
   function $(id){ return document.getElementById(id); }
   function load(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } }
@@ -231,23 +235,23 @@ var TACTICAL = (function(){
       save(KEYS.ai, all);
     }
     render(); updPresence();
-    var msgs = [{role:'system', content: SYSTEM}].concat(history());
+    var msgs = [{role:"system", content: SYSTEM}].concat(history());
     var tries = 0;
     function localFallback(){
       busy = false;
-      post(KEYS.ai, 'dex', TACTICAL.reply(v));
-      post(KEYS.ai, 'sys', 'live ai link busy. tactical engine answering. tap resend to try the live link again.', true);
+      post(KEYS.ai, "dex", TACTICAL.reply(v));
+      post(KEYS.ai, "sys", "live ai link busy. tactical engine answering. tap resend to try the live link again.", true);
       render(); updPresence();
     }
     function attempt(){
       tries++;
-      fetch(POLL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({messages: msgs, seed: Math.floor(Math.random()*1000)})})
-        .then(function(r){ if (!r.ok) throw new Error('status ' + r.status); return r.text(); })
+      fetch(POLL, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({messages: msgs, seed: Math.floor(Math.random()*1000)})})
+        .then(function(r){ if (!r.ok) throw new Error("status " + r.status); return r.text(); })
         .then(function(raw){
           var reply = extractText(raw);
-          if (!reply) throw new Error('empty');
+          if (!reply) throw new Error("empty");
           busy = false;
-          post(KEYS.ai, 'dex', reply);
+          post(KEYS.ai, "dex", reply);
           render(); updPresence();
         })
         .catch(function(){
@@ -269,6 +273,32 @@ var TACTICAL = (function(){
     render();
   }
 
+  function transmitDispatch(){
+    var v = ($('msg').value || '').trim();
+    if (!v) { post(KEYS.ai, 'sys', 'type the dispatch first, then transmit.', true); render(); return; }
+    var btn = $('dispatch-btn');
+    btn.disabled = true;
+    fetch('/api/dispatch', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user: me.name, callsign: me.callsign, message: v, timestamp: new Date().toISOString()})})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok && j.ok !== false, j: j}; }); })
+      .then(function(res){
+        if (res.ok) {
+          $('msg').value = '';
+          post(KEYS.ai, me.role, '[DISPATCH] ' + v);
+          post(KEYS.ai, 'sys', 'dispatch transmitted to operator live line.', true);
+          btn.classList.add('sent'); btn.textContent = 'Dispatch sent';
+          setTimeout(function(){ btn.classList.remove('sent'); btn.textContent = 'Transmit tactical dispatch to operator'; }, 3000);
+        } else {
+          post(KEYS.ai, 'sys', 'dispatch link failed. message kept in the box. try again.', true);
+        }
+        render();
+      })
+      .catch(function(){
+        post(KEYS.ai, 'sys', 'dispatch link offline. message kept in the box. try again.', true);
+        render();
+      })
+      .then(function(){ btn.disabled = false; });
+  }
+
   function renderQuick(){
     var q = $('quick');
     q.textContent = '';
@@ -285,6 +315,7 @@ var TACTICAL = (function(){
     chan = c;
     document.querySelectorAll('.chan').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-chan') === c); });
     $('chat').classList.toggle('hud', c === 'ai');
+    $('dispatch-bar').hidden = (c !== 'ai');
     $('chan-label').textContent = c === 'ai' ? 'TALK TO POKE / DEX' : '[CHANNEL: STOPWATCH]';
     $('msg').placeholder = c === 'ai' ? 'Talk to Poke / DEX about anything...' : 'Transmit...';
     renderQuick();
@@ -345,6 +376,7 @@ var TACTICAL = (function(){
     if (e.key === KEYS.sw || e.key === KEYS.ai) render();
     if (e.key && e.key.indexOf(PRE) === 0) updPresence();
   });
+  $('dispatch-btn').addEventListener('click', transmitDispatch);
   var saved = sessionStorage.getItem(SESS);
   if (saved && USERS.hasOwnProperty(saved)) show(saved);
 })();
