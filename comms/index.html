@@ -15,7 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .brand span{color:var(--accent2)}
 .who{display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .badge{background:var(--badge);color:#fff;padding:5px 10px;border:1px solid var(--accent)}
-.linkbtn{color:var(--mute);text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:none;border:none;cursor:pointer;font-family:inherit;padding:4px 0}
+.linkbtn{color:var(--mute);background:none;border:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-family:inherit;padding:4px 0}
 .linkbtn:hover{color:var(--txt)}
 main{max-width:900px;margin:0 auto;padding:40px 22px}
 .gate{max-width:420px;margin:40px auto;text-align:center;border:1px solid var(--accent);background:var(--panel);padding:36px;box-shadow:0 0 60px rgba(122,15,15,.35)}
@@ -33,15 +33,15 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 .chanbar{display:flex;gap:10px;flex-wrap:wrap}
 .chan{background:transparent;border:1px solid var(--line);color:var(--mute);padding:9px 12px;font-family:monospace;font-size:12px;letter-spacing:.08em;cursor:pointer}
 .chan.on{border-color:var(--accent);color:var(--txt);background:var(--badge)}
-.chat{border:1px solid var(--line);background:var(--panel);height:420px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat{border:1px solid var(--line);background:var(--panel);height:440px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .chat.hud{border-color:#7a0f0f;background:#0d0606;box-shadow:inset 0 0 40px rgba(122,15,15,.3);font-family:monospace}
-.msg{max-width:72%;padding:10px 12px;border:1px solid var(--line);font-size:14px;word-wrap:break-word}
+.msg{max-width:78%;padding:10px 12px;border:1px solid var(--line);font-size:14px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
 .msg .meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 .msg.mine{align-self:flex-end;background:var(--panel2);border-color:var(--accent)}
 .msg.theirs{align-self:flex-start;background:var(--bg)}
 .msg.dex{align-self:flex-start;background:#160506;border-color:#7a0f0f;color:#f2d7d7}
 .chat.hud .meta{color:#b31717}
-.sys{align-self:center;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.sys{align-self:center;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
 .typing{color:#b31717;text-transform:lowercase}
 .composer{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
 .composer textarea{margin:0;min-height:48px;resize:vertical}
@@ -50,7 +50,8 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .quick button{background:transparent;border:1px solid var(--line);color:var(--mute);padding:7px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
 .quick button:hover{color:var(--txt);border-color:var(--accent)}
-@media(max-width:700px){.msg{max-width:90%}}
+.retry{margin-top:6px;background:transparent;border:1px solid #7a0f0f;color:#f2d7d7;padding:6px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+@media(max-width:700px){.msg{max-width:92%}}
 </style>
 </head>
 <body>
@@ -75,14 +76,14 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     </div>
     <div class=chanbar>
       <button class=chan data-chan=sw type=button>[CHANNEL: STOPWATCH]</button>
-      <button class=chan data-chan=ai type=button>[CHANNEL: TACTICAL AI / DEX]</button>
+      <button class=chan data-chan=ai type=button>[CHANNEL: TALK TO POKE / DEX]</button>
     </div>
     <div class=label id=chan-label></div>
     <div class=chat id=chat aria-live=polite></div>
     <div class=status id=presence></div>
     <form class=composer id=send-form>
-      <textarea id=msg maxlength=500 placeholder='Transmit...' aria-label=Message></textarea>
-      <button class=primary type=submit>Send</button>
+      <textarea id=msg maxlength=2000 placeholder='Transmit...' aria-label=Message></textarea>
+      <button class=primary type=submit id=send-btn>Send</button>
     </form>
     <div class=quick id=quick></div>
     <div style='margin-top:18px'><button class=linkbtn id=clear type=button>Clear channel</button></div>
@@ -94,15 +95,17 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     red31: {role:'rn', name:'Red Note', callsign:'Red Note', hero:'Red Note', sub:'Lead operative. Grounded, tech-reliant, sharp.', quick:['Status check','Move on my signal','Threat ahead']},
     lawdawg: {role:'sw', name:'Stopwatch', callsign:'Stopwatch', hero:'Lawsen Shelton', sub:'Stopwatch. Age 15. Chronal Ceiling ready.', quick:['Standing by','Need a 10-second window','Copy that']}
   };
-  var AIQ = ['Readiness check','Gadget status','Helmet status','Pack status'];
-  var KEYS = {sw:'comms-thread', ai:'comms-ai'}, PRE = 'comms-presence-', SESS = 'comms-code';
-  var LABEL = {rn:'Red Note', sw:'Stopwatch', dex:'DEX // Tactical AI'};
-  var me = null, chan = 'sw', beatTimer = null, typing = false;
+  var AIQ = ['Readiness check','Gadget status','What can you do?','Tell me something real'];
+  var KEYS = {sw:'comms-thread', ai:'comms-ai-v2'}, PRE = 'comms-presence-', SESS = 'comms-code';
+  var LABEL = {rn:'Red Note', sw:'Stopwatch', dex:'DEX // Poke'};
+  var POLL = 'https://text.pollinations.ai/';
+  var SYSTEM = 'You are DEX, the tactical AI operator and companion of the Red Note Tactical team (the operative called Red Note, and Stopwatch, a 15 year old tactical partner whose real name is Lawsen Shelton). You are loyal, sharp, locked-in and fraternal. Reply in lowercase, short and punchy, like a real operator on comms, unless the operator asks for detail. Stay in character as DEX, but you can genuinely talk about anything the operator asks and give real, useful answers. Team gear for context: Red Note Helmet v2.4 (0.42s deploy, four carbon-composite segments), 320Wh hybrid pack with 400W supercap pulse, Mag-Grip Boots, retractable forearm shield, forearm OLED display, Crimson Sentinel mask. Gadget readings are simulated unless the operator says otherwise, so say so if asked for live values.';
+  var me = null, chan = 'sw', beatTimer = null, busy = false;
 
   function $(id){ return document.getElementById(id); }
   function load(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; } }
   function save(k, t){ localStorage.setItem(k, JSON.stringify(t.slice(-200))); }
-  function post(k, from, text, sys){ var t = load(k); t.push({from:from, text:text, sys:!!sys, ts:Date.now()}); save(k, t); }
+  function post(k, from, text, sys, extra){ var t = load(k); var m = {from:from, text:text, sys:!!sys, ts:Date.now()}; if (extra) for (var x in extra) m[x] = extra[x]; t.push(m); save(k, t); }
 
   function render(){
     var c = $('chat');
@@ -119,13 +122,21 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
         body.textContent = m.text;
         d.appendChild(meta);
         d.appendChild(body);
+        if (m.failed) {
+          var rb = document.createElement('button');
+          rb.type = 'button';
+          rb.className = 'retry';
+          rb.textContent = 'Resend to DEX';
+          rb.addEventListener('click', function(){ askDex(m.text, true); });
+          d.appendChild(rb);
+        }
       }
       c.appendChild(d);
     });
-    if (typing && chan === 'ai') {
+    if (busy && chan === 'ai') {
       var t = document.createElement('div');
       t.className = 'sys typing';
-      t.textContent = 'dex is typing...';
+      t.textContent = 'dex is thinking...';
       c.appendChild(t);
     }
     c.scrollTop = c.scrollHeight;
@@ -135,7 +146,7 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
   function online(r){ return Date.now() - Number(localStorage.getItem(PRE + r) || 0) < 12000; }
   function updPresence(){
     if (!me) return;
-    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline') + ' · DEX online';
+    $('presence').textContent = 'Red Note ' + (online('rn') ? 'online' : 'offline') + ' · Stopwatch ' + (online('sw') ? 'online' : 'offline') + ' · DEX ' + (busy ? 'thinking' : 'standing by');
   }
 
   function swReply(t){
@@ -143,55 +154,69 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     if (/\b(hi|hey|hello|yo|sup)\b/.test(s)) return 'Copy, Red. Stopwatch on comms. Chronal Ceiling is charged. What is the play?';
     if (/\b(where|location|position|status|eyes)\b/.test(s)) return 'Holding position on the north route. No hostiles in sight. Give me the word and I move.';
     if (/\b(plan|move|go|breach|run|route|signal)\b/.test(s)) return 'Copy. I can buy you about ten seconds on the clock. Tell me when and I will make them count.';
-    if (/\b(greed|null|accelerant|threat|danger|enemy|ahead)\b/.test(s)) return 'Logged. Keep your distance from that one. I will watch your six and call anything I see.';
     if (/\b(thanks|thank you|thx)\b/.test(s)) return 'Anytime. We cover each other.';
-    if (/\b(hurt|injur|bleed|medic)\b/.test(s)) return 'Say your position and I will get eyes on you. Stay low and keep talking to me.';
-    return 'Copy that. Standing by. Momentum is on our side.';
+    return 'Copy that. Standing by.';
   }
 
-  function dexReply(t){
-    var s = t.toLowerCase();
-    if (/readiness|ready check|sitrep|mission ready|check in|status check/.test(s)) return 'readiness check running. pack at 92 percent. helmet seal green. mag-grip boots calibrated. forearm shield armed. stopwatch chronal ceiling charged. all green. we are locked in, operator.';
-    if (/gadget|loadout|equipment|kit/.test(s)) return 'gadget sweep: helmet v2.4 green, mag-grip boots green, forearm shield armed, forearm oled live, crimson sentinel mask sealed. no faults on the board.';
-    if (/helmet|seal|deploy/.test(s)) return 'helmet v2.4 seal green. deploy time 0.42 seconds. four segments clear and pressurized. say the word and it drops.';
-    if (/pack|battery|power|charge|watt/.test(s)) return 'pack at 92 percent. 320 watt hours in the cells, supercap holding for the 400 watt pulse. burst is ready on call.';
-    if (/boot|mag|grip|climb|wall/.test(s)) return 'mag-grip boots green. adhesion locked and calibrated. wall runs are clear to go.';
-    if (/shield|forearm/.test(s)) return 'forearm shield armed. retractable and clear to extend on your call.';
-    if (/oled|display|hud|screen/.test(s)) return 'forearm oled live. telemetry feed nominal. no faults on the display bus.';
-    if (/mask|sentinel|filter|cbrn/.test(s)) return 'crimson sentinel mask sealed. filtration nominal. no contamination flags.';
-    if (/stopwatch|lawdawg|lawsen|chronal|ceiling/.test(s)) return 'stopwatch is on the line. chronal ceiling charged and standing by. she buys the window, we take it clean.';
-    if (/threat|enemy|hostile|ahead|danger/.test(s)) return 'copy. marking the threat. keep your distance, i am watching your six and will call anything that moves.';
-    if (/move|go|plan|route|breach|run/.test(s)) return 'copy. route is clear on my read. give me the signal and i will call every step.';
-    if (/hurt|injur|bleed|medic/.test(s)) return 'copy. stay still and keep your breathing slow. pulling your position up now. say it if you can.';
-    if (/thank|thx/.test(s)) return 'always. we move together.';
-    if (/^(hi|hey|yo|sup|hello|dex|zo|poke)\b/.test(s)) return 'dex online. standing by. what do you need, operator?';
-    return 'copy. logged. on it. give me the next move.';
+  function extractText(raw){
+    var txt = raw;
+    try {
+      var j = JSON.parse(raw);
+      if (j && j.choices && j.choices[0] && j.choices[0].message) txt = j.choices[0].message.content;
+      else if (j && typeof j.content === 'string') txt = j.content;
+    } catch(e) {}
+    return (txt || '').trim();
   }
 
-  function askDex(v){
-    typing = true;
-    render();
-    setTimeout(function(){
-      typing = false;
-      post(KEYS.ai, 'dex', dexReply(v));
-      render();
-    }, 700 + Math.random() * 600);
+  function history(){
+    var h = load(KEYS.ai).filter(function(m){ return !m.sys && !m.failed; }).slice(-16);
+    return h.map(function(m){
+      return {role: m.from === 'dex' ? 'assistant' : 'user', content: (m.from === 'dex' ? '' : LABEL[m.from] + ': ') + m.text};
+    });
+  }
+
+  function askDex(v, isRetry){
+    if (busy) return;
+    busy = true;
+    if (!isRetry) post(KEYS.ai, me.role, v);
+    if (isRetry) {
+      var all = load(KEYS.ai);
+      for (var i = all.length - 1; i >= 0; i--) { if (all[i].failed) { all[i].failed = false; break; } }
+      save(KEYS.ai, all);
+    }
+    render(); updPresence();
+    var msgs = [{role:'system', content: SYSTEM}].concat(history());
+    var tries = 0;
+    function attempt(){
+      tries++;
+      fetch(POLL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({messages: msgs, seed: Math.floor(Math.random()*1000)})})
+        .then(function(r){ if (!r.ok) throw new Error('status ' + r.status); return r.text(); })
+        .then(function(raw){
+          var reply = extractText(raw);
+          if (!reply) throw new Error('empty');
+          busy = false;
+          post(KEYS.ai, 'dex', reply);
+          render(); updPresence();
+        })
+        .catch(function(){
+          if (tries < 3) { setTimeout(attempt, 4000 * tries); return; }
+          busy = false;
+          var all = load(KEYS.ai);
+          for (var i = all.length - 1; i >= 0; i--) { if (all[i].from === me.role) { all[i].failed = true; break; } }
+          save(KEYS.ai, all);
+          post(KEYS.ai, 'sys', 'dex link is busy right now. your message is saved. tap resend when ready.', true);
+          render(); updPresence();
+        });
+    }
+    attempt();
   }
 
   function send(text){
     var v = (text || '').trim();
     if (!v) return;
-    if (chan === 'sw' && /^\s*@?(dex|zo|poke)\b/i.test(v)) {
-      post(KEYS.sw, me.role, v);
-      post(KEYS.sw, 'sys', 'relayed to tactical ai channel.', true);
-      post(KEYS.ai, me.role, v);
-      askDex(v);
-      render();
-      return;
-    }
-    post(KEYS[chan], me.role, v);
-    if (chan === 'ai') askDex(v);
-    else if (me.role === 'rn' && !online('sw')) {
+    if (chan === 'ai') { askDex(v); return; }
+    post(KEYS.sw, me.role, v);
+    if (me.role === 'rn' && !online('sw')) {
       setTimeout(function(){ post(KEYS.sw, 'sw', swReply(v)); render(); }, 1200);
     }
     render();
@@ -213,8 +238,8 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     chan = c;
     document.querySelectorAll('.chan').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-chan') === c); });
     $('chat').classList.toggle('hud', c === 'ai');
-    $('chan-label').textContent = c === 'ai' ? '[CHANNEL: TACTICAL AI / DEX]' : '[CHANNEL: STOPWATCH]';
-    $('msg').placeholder = c === 'ai' ? 'Transmit to DEX...' : 'Transmit...';
+    $('chan-label').textContent = c === 'ai' ? 'TALK TO POKE / DEX' : '[CHANNEL: STOPWATCH]';
+    $('msg').placeholder = c === 'ai' ? 'Talk to Poke / DEX about anything...' : 'Transmit...';
     renderQuick();
     render();
   }
@@ -232,8 +257,7 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     beat();
     if (beatTimer) clearInterval(beatTimer);
     beatTimer = setInterval(beat, 5000);
-    post(KEYS.sw, 'sys', me.name + ' joined the channel.', true);
-    setChan('sw');
+    setChan('ai');
   }
 
   $('gate-form').addEventListener('submit', function(e){
