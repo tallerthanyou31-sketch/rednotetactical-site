@@ -76,6 +76,9 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 .sp-row button{background:var(--badge);color:#fff;border:1px solid var(--accent);padding:11px 18px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:inherit}
 .sp-row button:hover{background:var(--accent)}
 .sp-err{color:var(--accent2);font-size:12px;letter-spacing:.08em;min-height:16px;margin-top:8px}
+.sp-embed{margin-top:12px;border:1px solid #7a0f0f;background:#0a0606;padding:8px;border-radius:12px;box-shadow:inset 0 0 20px rgba(122,15,15,.3)}
+.sp-embed:empty{display:none}
+.sp-embed iframe{display:block;width:100%;border:0}
 @media(max-width:700px){.msg{max-width:92%}}
 </style>
 </head>
@@ -117,18 +120,19 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     <div class=sp-wrap id=sp-wrap>
       <button class=sp-toggle type=button id=sp-toggle aria-expanded=false aria-controls=sp-panel>[SPOTIFY / AUDIO SEARCH]<span class=sp-caret>&#9662;</span></button>
       <div class=sp-panel id=sp-panel hidden>
-        <div class=sp-note>Opens Spotify search in a new tab</div>
+        <div class=sp-note>Paste a Spotify link, URI, or ID to play it here</div>
         <form id=sp-form class=sp-row role=search autocomplete=off>
-          <input id=sp-q type=text placeholder='Track, artist, album, or playlist' aria-label='Spotify search term' maxlength=200>
-          <select id=sp-type aria-label='Search type'>
-            <option value=track>Tracks</option>
-            <option value=artist>Artists</option>
-            <option value=album>Albums</option>
-            <option value=playlist>Playlists</option>
+          <input id=sp-q type=text placeholder='Spotify link, URI, or ID' aria-label='Spotify link, URI, or ID' maxlength=300>
+          <select id=sp-type aria-label='Type for bare IDs'>
+            <option value=track>Track</option>
+            <option value=album>Album</option>
+            <option value=playlist>Playlist</option>
+            <option value=artist>Artist</option>
           </select>
-          <button type=submit>Search</button>
+          <button type=submit>Load</button>
         </form>
         <div class=sp-err id=sp-err role=status></div>
+        <div class=sp-embed id=sp-embed></div>
       </div>
     </div>
   </div>
@@ -542,7 +546,31 @@ var TACTICAL = (function(){
   var q = document.getElementById('sp-q');
   var type = document.getElementById('sp-type');
   var err = document.getElementById('sp-err');
-  if (!t || !panel || !form) return;
+  var box = document.getElementById('sp-embed');
+  if (!t || !panel || !form || !box) return;
+  function parse(input, fallbackType){
+    var s = (input || '').trim();
+    var m = s.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{22})/);
+    if (m) return {type:m[1], id:m[2]};
+    m = s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{22})$/);
+    if (m) return {type:m[1], id:m[2]};
+    if (/^[A-Za-z0-9]{22}$/.test(s)) return {type:fallbackType, id:s};
+    return null;
+  }
+  function load(p){
+    box.textContent = '';
+    var f = document.createElement('iframe');
+    f.setAttribute('style','border-radius:12px');
+    f.setAttribute('src','https://open.spotify.com/embed/' + encodeURIComponent(p.type) + '/' + encodeURIComponent(p.id) + '?utm_source=generator&theme=0');
+    f.setAttribute('width','100%');
+    f.setAttribute('height', (p.type === 'track' || p.type === 'episode') ? '152' : '352');
+    f.setAttribute('frameBorder','0');
+    f.setAttribute('allowfullscreen','');
+    f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+    f.setAttribute('loading','lazy');
+    f.setAttribute('title','Spotify ' + p.type);
+    box.appendChild(f);
+  }
   t.addEventListener('click', function(){
     var open = t.getAttribute('aria-expanded') !== 'true';
     t.setAttribute('aria-expanded', String(open));
@@ -551,11 +579,16 @@ var TACTICAL = (function(){
   });
   form.addEventListener('submit', function(e){
     e.preventDefault();
-    var term = q.value.trim();
-    if (!term) { err.textContent = 'Enter a search term.'; q.focus(); return; }
+    var raw = q.value.trim();
+    if (!raw) { err.textContent = 'Paste a Spotify link, URI, or ID.'; q.focus(); return; }
+    var p = parse(raw, type.value);
+    if (!p) {
+      err.textContent = 'That is not a Spotify link, URI, or 22 character ID. Text search cannot be embedded here.';
+      box.textContent = '';
+      return;
+    }
     err.textContent = '';
-    var url = 'https://open.spotify.com/search/' + encodeURIComponent(term) + '/' + type.value;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    load(p);
   });
 })();
 </script>
