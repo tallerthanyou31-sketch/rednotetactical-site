@@ -62,6 +62,20 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
 .mode-btn:not([aria-pressed=true]):hover{color:var(--txt)}
 .mode-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
 .mode-note{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b31717}
+.sp-wrap{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.sp-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:1px solid #7a0f0f;color:var(--mute);padding:12px 14px;font-family:monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 14px rgba(122,15,15,.25)}
+.sp-toggle:hover,.sp-toggle[aria-expanded=true]{color:var(--txt);border-color:var(--accent);background:var(--badge)}
+.sp-toggle .sp-caret{color:var(--accent2);transition:transform .15s}
+.sp-toggle[aria-expanded=true] .sp-caret{transform:rotate(180deg)}
+.sp-panel{border:1px solid #7a0f0f;border-top:0;background:#0d0606;padding:18px;box-shadow:inset 0 0 40px rgba(122,15,15,.3)}
+.sp-panel[hidden]{display:none}
+.sp-panel .sp-note{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+.sp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.sp-row input{flex:1 1 240px;margin:0;font-family:monospace}
+.sp-row select{background:var(--bg);color:var(--txt);border:1px solid var(--line);padding:12px;font-family:monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sp-row button{background:var(--badge);color:#fff;border:1px solid var(--accent);padding:11px 18px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.sp-row button:hover{background:var(--accent)}
+.sp-err{color:var(--accent2);font-size:12px;letter-spacing:.08em;min-height:16px;margin-top:8px}
 @media(max-width:700px){.msg{max-width:92%}}
 </style>
 </head>
@@ -100,6 +114,23 @@ h1{font-size:34px;text-transform:uppercase;font-weight:800;margin-bottom:8px}
     </form>
     <div class=quick id=quick></div>
     <div style='margin-top:18px'><button class=linkbtn id=clear type=button>Clear channel</button></div>
+    <div class=sp-wrap id=sp-wrap>
+      <button class=sp-toggle type=button id=sp-toggle aria-expanded=false aria-controls=sp-panel>[SPOTIFY / AUDIO SEARCH]<span class=sp-caret>&#9662;</span></button>
+      <div class=sp-panel id=sp-panel hidden>
+        <div class=sp-note>Opens Spotify search in a new tab</div>
+        <form id=sp-form class=sp-row role=search autocomplete=off>
+          <input id=sp-q type=text placeholder='Track, artist, album, or playlist' aria-label='Spotify search term' maxlength=200>
+          <select id=sp-type aria-label='Search type'>
+            <option value=track>Tracks</option>
+            <option value=artist>Artists</option>
+            <option value=album>Albums</option>
+            <option value=playlist>Playlists</option>
+          </select>
+          <button type=submit>Search</button>
+        </form>
+        <div class=sp-err id=sp-err role=status></div>
+      </div>
+    </div>
   </div>
 </main>
 <script>
@@ -501,6 +532,31 @@ var TACTICAL = (function(){
   });
   var saved = sessionStorage.getItem(SESS);
   if (saved && USERS.hasOwnProperty(saved)) show(saved);
+})();
+</script>
+<script>
+(function(){
+  var t = document.getElementById('sp-toggle');
+  var panel = document.getElementById('sp-panel');
+  var form = document.getElementById('sp-form');
+  var q = document.getElementById('sp-q');
+  var type = document.getElementById('sp-type');
+  var err = document.getElementById('sp-err');
+  if (!t || !panel || !form) return;
+  t.addEventListener('click', function(){
+    var open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    if (open) q.focus();
+  });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var term = q.value.trim();
+    if (!term) { err.textContent = 'Enter a search term.'; q.focus(); return; }
+    err.textContent = '';
+    var url = 'https://open.spotify.com/search/' + encodeURIComponent(term) + '/' + type.value;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
 })();
 </script>
 </body>
